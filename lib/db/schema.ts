@@ -5,6 +5,7 @@ import {
   text,
   timestamp,
   integer,
+  index,
 } from 'drizzle-orm/pg-core';
 import { relations } from 'drizzle-orm';
 
@@ -18,6 +19,19 @@ export const users = pgTable('users', {
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
   deletedAt: timestamp('deleted_at'),
 });
+
+export const notes = pgTable('notes', {
+  id: serial('id').primaryKey(),
+  userId: integer('user_id')
+    .notNull()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  title: varchar('title', { length: 120 }).notNull(),
+  body: text('body').notNull(),
+  color: varchar('color', { length: 12 }).notNull(),
+  updatedAt: timestamp('updated_at').notNull().defaultNow(),
+}, (table) => [
+  index('notes_user_updated_idx').on(table.userId, table.updatedAt.desc(), table.id.desc()),
+]);
 
 export const teams = pgTable('teams', {
   id: serial('id').primaryKey(),
